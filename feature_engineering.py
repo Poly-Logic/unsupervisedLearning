@@ -122,19 +122,19 @@ for set_name, set_columns in feature_sets.items():
     for n_clusters in [2, 3, 4, 5]:
         test_labels = KMeans(n_clusters=n_clusters, n_init=10, random_state=0).fit_predict(X_test)
         silhouettes.append(round(silhouette_score(X_test, test_labels), 3))
-    print(set_name, X_test.shape[1], silhouettes)
+    #print(set_name, X_test.shape[1], silhouettes)
 
 
-print('Experiment 2: scaling with age')
+#print('Experiment 2: scaling with age')
 X_with_age = pd.get_dummies(data[emp_cols]).astype(int)
 X_with_age['age'] = data['age']
 for scaler_name, scaler in [('none', None), ('MinMax', MinMaxScaler()), ('Standard', StandardScaler())]:
     X_test = X_with_age.values if scaler is None else scaler.fit_transform(X_with_age)
     test_labels = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X_test )
     mean_age = pd.Series(data['age'].values).groupby(test_labels).mean().round(1).values
-    print(scaler_name, round(silhouette_score(X_test, test_labels), 3), np.bincount(test_labels), mean_age)
+    #print(scaler_name, round(silhouette_score(X_test, test_labels), 3), np.bincount(test_labels), mean_age)
 
-print('Experiment 3: principal components')
+#print('Experiment 3: principal components')
 X_pca = PCA().fit_transform(X_scaled)
 for n_components in [2, 5, 10, 15,39]:
     X_reduced = X_pca[:, :n_components]
@@ -146,23 +146,22 @@ for n_components in [2, 5, 10, 15,39]:
         silhouettes.append([round(silhouette_score(X_reduced, labels_kmeans), 3),
                             round(silhouette_score(X_reduced, labels_agglo), 3),
                             round(silhouette_score(X_reduced, labels_gmm), 3)])
-    print(n_components, silhouettes)
+    #äprint(n_components, silhouettes)
 
 labels_pc2 = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X_pca[:, :2])
 labels_pc15 = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X_pca[:, :15])
 comparison = pd.DataFrame({'pc2': labels_pc2, 'pc15': labels_pc15})
-print(comparison.groupby('pc15')['pc2'].value_counts())
+#print(comparison.groupby('pc15')['pc2'].value_counts())
 
-print('Experiment 4: generated feature')
+#print('Experiment 4: generated feature')
 offers = ['emp_benefits', 'emp_discussed', 'emp_resources', 'emp_anonymity']
 data['offers_index'] = (data[offers] == 'Yes').sum(axis=1)
-print(data['offers_index'].value_counts().sort_index())
+#print(data['offers_index'].value_counts().sort_index())
 X_with_index = X_scaled.copy()
 X_with_index['offers_index'] = MinMaxScaler().fit_transform(data[['offers_index']])
 labels_old = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X_scaled)
 labels_new = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X_with_index)
-print('Silhouette old, new:', round(silhouette_score(X_scaled, labels_old), 3),
-      round(silhouette_score(X_with_index, labels_new), 3) )
+#print('Silhouette old, new:', round(silhouette_score(X_scaled, labels_old), 3),round(silhouette_score(X_with_index, labels_new), 3) )
 comparison = pd.DataFrame({'old': labels_old, 'new': labels_new})
-print(comparison.groupby('old')['new'].value_counts())
+#print(comparison.groupby('old')['new'].value_counts())
 print(X_with_index.corr()['offers_index'].sort_values(ascending=False).head(6).round(2))
