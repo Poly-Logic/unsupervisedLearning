@@ -67,6 +67,8 @@ for column in ['gender', 'country_work', 'position', 'current_disorder', 'emp_be
     print(column, data[column].nunique())
     print(data[column].value_counts().head(8))
 
+data = data[data["self_employed"]==0]
+
 share = data.isnull().sum() / len(data) * 100
 remove = share[share > 50].index
 #print("removed: ", list(remove))
